@@ -1,0 +1,66 @@
+-- // Serviços
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local backpack = player:WaitForChild("Backpack")
+
+-- // IDs para equipar (atualizados)
+local itemIDs = {
+    10549346723,
+    13665898720,
+    63690008,
+    7075502,
+    113507819283335,
+    892267099,
+    892265784,
+    892268340
+}
+
+-- // Função para equipar itens da lista
+local function equipItems(list)
+    local seen = {}
+    for _, id in ipairs(list) do
+        if not seen[id] then
+            seen[id] = true
+            pcall(function()
+                ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Wear"):InvokeServer(id)
+            end)
+            task.wait(0.3) -- pequeno delay entre cada item
+        end
+    end
+end
+
+-- // Função para executar o ChangeCharacterBody
+local function changeBody()
+    local args = {
+        [1] = {
+            [1] = 0,
+            [2] = 0,
+            [3] = 0,
+            [4] = 0,
+            [5] = 0,
+            [6] = 0
+        }
+    }
+    pcall(function()
+        ReplicatedStorage.Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+    end)
+end
+
+-- // Função principal ao clicar na Tool
+local function activateTool()
+    equipItems(itemIDs)
+    changeBody()
+end
+
+-- // Cria a Tool
+local tool = Instance.new("Tool")
+tool.Name = "Reaparecer"
+tool.RequiresHandle = false
+tool.CanBeDropped = false
+tool.Parent = backpack
+
+-- // Evento de clique
+tool.Activated:Connect(activateTool)
+
+print("🛠️ Tool criada no Backpack! Clique para equipar itens e aplicar ChangeCharacterBody.")
